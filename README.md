@@ -1,73 +1,33 @@
-# Authentication API
+# Products Auth API
 
-![Java](https://img.shields.io/badge/java-%23ED8B00.svg?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring](https://img.shields.io/badge/spring-%236DB33F.svg?style=for-the-badge&logo=spring&logoColor=white)
-![Postgres](https://img.shields.io/badge/postgres-%23316192.svg?style=for-the-badge&logo=postgresql&logoColor=white)
-![JWT](https://img.shields.io/badge/JWT-black?style=for-the-badge&logo=JSON%20web%20tokens)
-![Swagger](https://img.shields.io/badge/swagger-%23Clojure.svg?style=for-the-badge&logo=swagger&logoColor=white)
+REST API for a product catalog, with JWT authentication and role-based access.
 
+**Stack:** Java 17, Spring Boot 3.3, Spring Security, Spring Data JPA, PostgreSQL, Swagger
 
+## Getting started
 
-This project is an API built using **Java**, **Java Spring**, **PostgreSQL** as the database, and **Spring Security** and **JWT** for authentication control. The API is documented using **Swagger**, providing an interactive interface for exploring and testing the endpoints.
+You need JDK 17 or later, Maven and PostgreSQL.
 
-
-## Table of Contents
-
-- [Installation](#installation)
-- [Usage](#usage)
-- [API Endpoints](#api-endpoints)
-- [Authentication](#authentication)
-- [Database](#database)
-- [Contributing](#contributing)
-
-## Installation
-
-1. Clone the repository:
+1. Create a local database named `coffee`.
+2. Set your database user and password in `src/main/resources/application.properties`.
+3. Start the application:
 
 ```bash
-git clone https://github.com/CauegRASSI7/products-auth-api.git
+git clone https://github.com/CaueGrassi7/products-auth-api.git
+cd products-auth-api
+export JWT_SECRET=$(openssl rand -hex 32)
+mvn spring-boot:run
 ```
 
-2. Install dependencies with Maven
+The API runs at `http://localhost:8080`, with Swagger UI at `http://localhost:8080/swagger-ui/index.html`. Hibernate creates and updates the tables on startup.
 
-3. Install [PostgresSQL](https://www.postgresql.org/)
+## Endpoints
 
-## Usage
+| Method | Route | Access |
+| :--- | :--- | :--- |
+| `POST` | `/auth/register` | Public |
+| `POST` | `/auth/login` | Public |
+| `GET` | `/product` | Any authenticated user |
+| `POST` | `/product` | `ADMIN` role |
 
-1. Start the application with Maven
-2. The API will be accessible at http://localhost:8080
-
-
-## API Endpoints
-The API provides the following endpoints:
-
-```markdown
-GET /product - Retrieve a list of all products. (all authenticated users)
-
-POST /product - Register a new product (ADMIN access required).
-
-POST /auth/login - Login into the App
-
-POST /auth/register - Register a new user into the App
-```
-
-## Authentication
-The API uses Spring Security for authentication control. The following roles are available:
-
-```
-USER -> Standard user role for logged-in users.
-ADMIN -> Admin role for managing partners (registering new partners).
-```
-To access protected endpoints as an ADMIN user, provide the appropriate authentication credentials in the request header.
-
-## Database
-The project utilizes [PostgresSQL](https://www.postgresql.org/) as the database. The necessary database migrations are managed using Flyway.
-
-## Contributing
-
-Contributions are welcome! If you find any issues or have suggestions for improvements, please open an issue or submit a pull request to the repository.
-
-When contributing to this project, please follow the existing code style, [commit conventions](https://www.conventionalcommits.org/en/v1.0.0/), and submit your changes in a separate branch.
-
-
-
+Protected routes expect the token returned by the login in the `Authorization: Bearer <token>` header.
